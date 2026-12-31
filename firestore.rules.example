@@ -1,0 +1,39 @@
+// DO NOT commit your real email address to a public GitHub repository.
+// Either:
+//   1. Copy/paste this directly into Firebase Console -> Firestore Database -> Rules, OR
+//   2. Copy this file to `firestore.rules` (which is listed in .gitignore) and deploy with:
+//        firebase deploy --only firestore:rules
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Option A (Default): Lock strictly to your single verified Google email (MUST be lowercase)
+    function isOwner(userId) {
+      return request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'your.email@gmail.com';
+    }
+
+    // Option B (Privacy-first alternative): Lock by Firebase Auth UID instead of email.
+    // Sign in once, copy your UID from Firebase Console -> Authentication -> Users,
+    // and replace the `isOwner` function above with:
+    //
+    // function isOwner(userId) {
+    //   return request.auth != null
+    //     && request.auth.uid == userId
+    //     && request.auth.uid == 'YOUR_FIREBASE_AUTH_UID';
+    // }
+
+    match /boards/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

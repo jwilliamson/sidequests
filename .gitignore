@@ -1,0 +1,16 @@
+# Keep personal email / UID out of your public GitHub repository
+firestore.rules
+.firebaserc
+
+# Local environment & tooling
+.env
+.env.*
+.firebase/
+firebase-debug.log
+firestore-debug.log
+node_modules/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
